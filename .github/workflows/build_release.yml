@@ -85,5 +85,4 @@ jobs:
           version-mode: "SemVer"
           output: "slack"
           slack-token: ${{ secrets.SLACK_APP_TOKEN }}
-          # Slack channel: C02PDBL6GAU = #info-releases
           slack-channels: "C02PDBL6GAU,#ocpp-emulator"
