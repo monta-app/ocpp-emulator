@@ -1,0 +1,12 @@
+name: Workflow Comment Check
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  workflow-comment-check:
+    uses: monta-app/github-workflows/.github/workflows/workflow-comment-check.yml@main
+    permissions:
+      contents: read
