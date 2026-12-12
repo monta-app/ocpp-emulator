@@ -7,6 +7,6 @@ permissions: {}
 
 jobs:
   workflow-comment-check:
-    uses: monta-app/github-workflows/.github/workflows/workflow-comment-check.yml@main
+    uses: monta-app/infra-github-workflows-public/.github/workflows/workflow-comment-check.yml@main
     permissions:
       contents: read
