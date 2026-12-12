@@ -8,6 +8,7 @@ import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 class MeterValuesGeneratorTest : DescribeSpec({
 
@@ -85,16 +86,34 @@ class MeterValuesGeneratorTest : DescribeSpec({
         }
 
         it("keeps one decimal and adds sub-watt-hour jitter for a high precision meter") {
-            val sampledValue = generate(
-                "Energy.Active.Import.Register",
-                endMeter = 1234.0,
-                meterType = MeterType.OcppHighPrecision,
-            ).single()
+            repeat(1000) { attempt ->
+                val sampledValue = generate(
+                    "Energy.Active.Import.Register",
+                    endMeter = 1234.0,
+                    meterType = MeterType.OcppHighPrecision,
+                ).single()
 
-            val reading = sampledValue.value.toDouble()
+                val reading = sampledValue.value.toDouble()
 
-            reading shouldBeGreaterThanOrEqual 1234.0
-            reading shouldBeLessThan 1234.5
+                reading shouldBeGreaterThanOrEqual 1234.0
+                reading shouldBeLessThan 1234.5
+            }
+        }
+
+        it("stays within half a watt-hour of a register that is not a whole watt-hour") {
+            val endMeter = 1234.46
+
+            repeat(1000) { attempt ->
+                val sampledValue = generate(
+                    "Energy.Active.Import.Register",
+                    endMeter = endMeter,
+                    meterType = MeterType.OcppHighPrecision,
+                ).single()
+
+                val reading = sampledValue.value.toDouble()
+
+                abs(reading - endMeter) shouldBeLessThan 0.5
+            }
         }
     }
 
