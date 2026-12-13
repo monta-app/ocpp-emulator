@@ -14,6 +14,6 @@ jobs:
     name: Dependency Submission
     permissions:
       contents: write
-    uses: monta-app/github-workflows/.github/workflows/gradle-dependency-submission.yml@main
+    uses: monta-app/infra-github-workflows-public/.github/workflows/gradle-dependency-submission.yml@main
     with:
       java-version: '25'
