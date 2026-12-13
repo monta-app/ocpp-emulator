@@ -24,7 +24,7 @@ object MeterValuesGenerator {
 
         if (meterValuesSampledData.contains("Energy.Active.Import.Register")) {
             val meterValue = when (meterType) {
-                MeterType.OcppHighPrecision -> "%.1f".format(Locale.US, endMeter + Random.nextDouble(0.0, 0.5))
+                MeterType.OcppHighPrecision -> "%.1f".format(Locale.US, endMeter + Random.nextInt(0, 5) / 10.0)
                 else -> endMeter.toInt().toString()
             }
 
