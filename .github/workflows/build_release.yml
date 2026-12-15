@@ -5,6 +5,8 @@ on:
     tags:
       - '*'
 
+permissions: {}
+
 jobs:
   version:
     name: Extract Version
@@ -42,6 +44,8 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,18 +65,26 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: ./gradlew --no-daemon app:packageDistributionForCurrentOS
       - name: Upload binary file to release
-        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: app/build/compose/binaries/main/${{ matrix.folder }}/${{ matrix.artifact }}${{ needs.version.outputs.version }}${{ matrix.artifact_ext }}
-          asset_name: OcppEmulator-${{ needs.version.outputs.version }}.${{ matrix.folder }}
-          tag: ${{ github.ref }}
-          overwrite: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SOURCE: app/build/compose/binaries/main/${{ matrix.folder }}/${{ matrix.artifact }}${{ needs.version.outputs.version }}${{ matrix.artifact_ext }}
+          ASSET: OcppEmulator-${{ needs.version.outputs.version }}.${{ matrix.folder }}
+        run: |
+          mkdir -p release-assets
+          cp "$SOURCE" "release-assets/$ASSET"
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --notes "" || gh release view "$TAG" > /dev/null
+          gh release upload "$TAG" "release-assets/$ASSET" --clobber
   create-change-log:
     needs: build
     name: Create and publish change log
     runs-on: linux-x64
     timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Run changelog cli action
         uses: monta-app/changelog-cli-action/public@main
