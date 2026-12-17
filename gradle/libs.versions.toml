@@ -59,7 +59,6 @@ jackson3-databind = { module = "tools.jackson.core:jackson-databind", version.re
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 logback-core = { module = "ch.qos.logback:logback-core", version.ref = "logback" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
-freemarker = { module = "org.freemarker:freemarker", version.ref = "freemarker" }
 
 # Sentry
 sentry-bom = { module = "io.sentry:sentry-bom", version.ref = "sentry" }
@@ -99,6 +98,7 @@ semver = { module = "net.swiftzer.semver:semver", version.ref = "semver" }
 bouncy-castle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncy-castle" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 javax-inject = { module = "javax.inject:javax.inject", version = "1" }
+freemarker = { module = "org.freemarker:freemarker", version.ref = "freemarker" }
 
 # Testing
 # Kotest runs on the JUnit platform, hence useJUnitPlatform() in :app
