@@ -1,3 +1,11 @@
+buildscript {
+    dependencies {
+        constraints {
+            classpath(libs.freemarker)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.compose) apply false
@@ -13,5 +21,16 @@ allprojects {
         google()
         mavenCentral()
         maven("https://jitpack.io")
+    }
+}
+
+subprojects {
+    plugins.withId("org.jlleitschuh.gradle.ktlint") {
+        dependencies {
+            constraints {
+                add("ktlint", libs.logback.classic)
+                add("ktlint", libs.logback.core)
+            }
+        }
     }
 }
