@@ -2,7 +2,7 @@
 kotlin = "2.4.21"
 compose = "1.12.2"
 androidx-navigation = "2.10.0"
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 kover = "0.9.11"
 kotest = "6.2.7"
 
