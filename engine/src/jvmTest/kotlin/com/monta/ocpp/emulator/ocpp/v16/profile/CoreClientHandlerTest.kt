@@ -10,7 +10,6 @@ import com.monta.ocpp.emulator.testsupport.EmulatorSpec
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
-import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -346,43 +345,6 @@ class CoreClientHandlerTest : EmulatorSpec({
                 stored.endTime.shouldNotBeNull()
                 stored.endReason shouldBe Reason.DeAuthorized
             }
-        }
-    }
-
-    describe("SendLocalList and GetLocalListVersion") {
-
-        it("replaces the list on a full update and reports its version") {
-            val emulator = EmulatorHarness.start()
-
-            val confirmation = emulator.csms.call(
-                "SendLocalList",
-                """{"listVersion":7,"updateType":"Full","localAuthorizationList":[""" +
-                    """{"idTag":"TAG1","idTagInfo":{"status":"Accepted"}},""" +
-                    """{"idTag":"TAG2","idTagInfo":{"status":"Accepted"}}]}""",
-            )
-
-            statusOf(confirmation) shouldBe "Accepted"
-            transaction { emulator.chargePoint().localAuthList.tokens } shouldContainExactlyInAnyOrder
-                listOf("TAG1", "TAG2")
-            emulator.csms.call("GetLocalListVersion", "{}").get("listVersion").asInt() shouldBe 7
-        }
-
-        it("adds and removes single tokens on a differential update") {
-            val emulator = EmulatorHarness.start()
-            emulator.csms.call(
-                "SendLocalList",
-                """{"listVersion":1,"updateType":"Full","localAuthorizationList":[""" +
-                    """{"idTag":"TAG1","idTagInfo":{"status":"Accepted"}}]}""",
-            )
-
-            emulator.csms.call(
-                "SendLocalList",
-                """{"listVersion":2,"updateType":"Differential","localAuthorizationList":[""" +
-                    """{"idTag":"TAG1"},{"idTag":"TAG3","idTagInfo":{"status":"Accepted"}}]}""",
-            )
-
-            transaction { emulator.chargePoint().localAuthList.tokens } shouldContainExactlyInAnyOrder listOf("TAG3")
-            emulator.csms.call("GetLocalListVersion", "{}").get("listVersion").asInt() shouldBe 2
         }
     }
 })

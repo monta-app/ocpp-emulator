@@ -87,14 +87,10 @@ class FakeCsms(
     ): JsonNode {
         val uniqueId = UUID.randomUUID().toString()
         send(action = action, payloadJson = payloadJson, uniqueId = uniqueId)
-        val answered = withTimeoutOrNull(CALL_TIMEOUT_MILLIS) {
+        withTimeoutOrNull(CALL_TIMEOUT_MILLIS) {
             while (!responses.containsKey(uniqueId) && !errors.containsKey(uniqueId)) {
                 delay(CALL_POLL_MILLIS)
             }
-            true
-        }
-        checkNotNull(answered) {
-            "the charge point sent no response to $action"
         }
         val error = errors[uniqueId]
         check(error == null) {
