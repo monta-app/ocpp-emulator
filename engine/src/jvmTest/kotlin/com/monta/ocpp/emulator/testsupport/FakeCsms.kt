@@ -4,6 +4,8 @@ import com.monta.library.ocpp.common.serialization.Message
 import com.monta.library.ocpp.common.serialization.ParsingResult
 import com.monta.library.ocpp.v16.client.OcppClientV16
 import com.monta.ocpp.emulator.interceptor.service.MessageInterceptor
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import tools.jackson.databind.JsonNode
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -17,6 +19,11 @@ class FakeCsms(
     private val identity: String,
 ) {
 
+    companion object {
+        private const val CALL_TIMEOUT_MILLIS = 5_000L
+        private const val CALL_POLL_MILLIS = 10L
+    }
+
     data class Sent(
         val uniqueId: String,
         val action: String,
@@ -28,6 +35,9 @@ class FakeCsms(
     private val nextTransactionId = AtomicInteger(1000)
 
     val sent = CopyOnWriteArrayList<Sent>()
+
+    private val responses = ConcurrentHashMap<String, JsonNode>()
+    private val errors = ConcurrentHashMap<String, String>()
 
     lateinit var client: OcppClientV16
 
@@ -45,15 +55,22 @@ class FakeCsms(
         if (parsed !is ParsingResult.Success) {
             return
         }
-        val message = parsed.value
-        if (message !is Message.Request) {
-            return
+        when (val message = parsed.value) {
+            is Message.Request -> {
+                sent.add(Sent(uniqueId = message.uniqueId, action = message.action, payload = message.payload))
+
+                val responsePayload = overrides[message.action] ?: defaultConfirmation(message.action)
+                client.receiveMessage(identity, """[3,"${message.uniqueId}",$responsePayload]""")
+            }
+
+            is Message.Response -> {
+                responses[message.uniqueId] = message.payload
+            }
+
+            is Message.Error -> {
+                errors[message.uniqueId] = "${message.errorCode}: ${message.errorDescription}"
+            }
         }
-
-        sent.add(Sent(uniqueId = message.uniqueId, action = message.action, payload = message.payload))
-
-        val responsePayload = overrides[message.action] ?: defaultConfirmation(message.action)
-        client.receiveMessage(identity, """[3,"${message.uniqueId}",$responsePayload]""")
     }
 
     suspend fun send(
@@ -62,6 +79,26 @@ class FakeCsms(
         uniqueId: String = UUID.randomUUID().toString(),
     ) {
         client.receiveMessage(identity, """[2,"$uniqueId","$action",$payloadJson]""")
+    }
+
+    suspend fun call(
+        action: String,
+        payloadJson: String = "{}",
+    ): JsonNode {
+        val uniqueId = UUID.randomUUID().toString()
+        send(action = action, payloadJson = payloadJson, uniqueId = uniqueId)
+        withTimeoutOrNull(CALL_TIMEOUT_MILLIS) {
+            while (!responses.containsKey(uniqueId) && !errors.containsKey(uniqueId)) {
+                delay(CALL_POLL_MILLIS)
+            }
+        }
+        val error = errors[uniqueId]
+        check(error == null) {
+            "the charge point answered $action with an error: $error"
+        }
+        return checkNotNull(responses[uniqueId]) {
+            "the charge point sent no response to $action"
+        }
     }
 
     fun actions(): List<String> {
