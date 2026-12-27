@@ -6,6 +6,7 @@ import com.monta.library.ocpp.v16.localauth.GetLocalListVersionRequest
 import com.monta.library.ocpp.v16.localauth.LocalListClientProfile
 import com.monta.library.ocpp.v16.localauth.SendLocalListConfirmation
 import com.monta.library.ocpp.v16.localauth.SendLocalListRequest
+import com.monta.ocpp.emulator.chargepoint.core.model.LocalAuthList
 import com.monta.ocpp.emulator.chargepoint.core.service.ChargePointService
 import com.monta.ocpp.emulator.platform.util.injectAnywhere
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -33,26 +34,31 @@ class LocalAuthHandler : LocalListClientProfile.Listener {
         val chargePoint = chargePointService.getByIdentity(ocppSessionInfo.identity)
 
         transaction {
-            chargePoint.localAuthList.version = request.listVersion
+            val tokens = chargePoint.localAuthList.tokens.toMutableSet()
 
             when (request.updateType) {
                 SendLocalListRequest.UpdateType.Differential -> {
                     request.localAuthorizationList?.forEach { token ->
                         if (token.idTagInfo == null) {
-                            chargePoint.localAuthList.tokens.remove(token.idTag)
+                            tokens.remove(token.idTag)
                         } else {
-                            chargePoint.localAuthList.tokens.add(token.idTag)
+                            tokens.add(token.idTag)
                         }
                     }
                 }
 
                 SendLocalListRequest.UpdateType.Full -> {
-                    chargePoint.localAuthList.tokens.clear()
+                    tokens.clear()
                     request.localAuthorizationList?.let { tokenList ->
-                        chargePoint.localAuthList.tokens.addAll(tokenList.map { token -> token.idTag })
+                        tokens.addAll(tokenList.map { token -> token.idTag })
                     }
                 }
             }
+
+            chargePoint.localAuthList = LocalAuthList(
+                version = request.listVersion,
+                tokens = tokens,
+            )
         }
 
         return SendLocalListConfirmation(
