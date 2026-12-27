@@ -101,7 +101,7 @@ class VehicleService(
         payload: String,
     ): String {
         val signingKey = SecretKeySpec(enodeSecretKey.toByteArray(), HMAC_SHA1)
-        val hmac = Mac.getInstance(HMAC_SHA1)
+        val hmac = Mac.getInstance(HMAC_SHA1) // NOSONAR(S4790) - Enode's webhook signature is HMAC-SHA1
         hmac.init(signingKey)
         return "sha1=" + hmac.doFinal(payload.toByteArray()).toHexString()
     }
