@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 compose = "1.13.0"
 androidx-navigation = "2.10.0"
 ktlint = "15.0.1"
