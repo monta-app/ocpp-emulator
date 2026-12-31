@@ -1,0 +1,12 @@
+name: zizmor
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  zizmor:
+    uses: monta-app/github-workflows/.github/workflows/zizmor.yml@main
+    permissions:
+      contents: read
