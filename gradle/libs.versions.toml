@@ -26,7 +26,7 @@ qrcodegen = "1.8.0"
 semver = "2.1.0"
 bouncy-castle = "1.87"
 hikaricp = "7.1.0"
-ocpp-library = "3.0.4"
+ocpp-library = "4.0.0"
 
 [libraries]
 # Coroutines
